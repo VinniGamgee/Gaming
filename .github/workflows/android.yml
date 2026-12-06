@@ -1,7 +1,5 @@
 name: Build Android APK
-on:
-  push:
-  workflow_dispatch:
+on: [push, workflow_dispatch]
 permissions:
   contents: read
 jobs:
@@ -19,11 +17,11 @@ jobs:
       - name: Build debug APK
         run: |
           set -o pipefail
-          gradle :app:assembleDebug --stacktrace 2>&1 | tee build-log.txt
+          gradle :app:assembleDebug 2>&1 | tee build-log.txt
       - name: Show build errors
         if: failure()
         run: |
-          python3 -c "import pathlib; p=pathlib.Path('build-log.txt'); s=p.read_text(errors='replace')[-12000:] if p.exists() else 'Build did not start'; print('::error::'+s.replace('%','%25').replace('\n','%0A').replace('\r','%0D'))"
+          python3 -c "import pathlib; p=pathlib.Path('build-log.txt'); s=p.read_text(errors='replace') if p.exists() else 'Build did not start'; pos=s.find('* What went wrong:'); s=(s[pos:pos+3500] if pos>=0 else s[-3500:]); print('::error::'+s.replace('%','%25').replace('\n','%0A').replace('\r','%0D'))"
       - uses: actions/upload-artifact@v4
         with:
           name: Moonait-Gaming-debug
